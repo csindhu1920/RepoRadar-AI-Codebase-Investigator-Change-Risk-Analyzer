@@ -1,164 +1,331 @@
-RepoRadar — AI Codebase Investigator and change risk analyzer
-RepoRadar is an AI-powered codebase investigation tool designed to help developers understand unfamiliar Python projects. It combines code parsing, dependency analysis, hybrid retrieval, and optional local LLM generation to find relevant code and explain how files relate to one another.
+# RepoRadar – AI-Powered Codebase Investigator & Change Risk Analyzer
 
-Problem Statement
-Understanding an unfamiliar codebase can take significant time. Developers need to locate relevant functions, trace dependencies, identify files that may be affected by a change, and find appropriate tests.
+## Overview
 
-RepoRadar aims to make these tasks faster by combining static code analysis with retrieval-based AI assistance.
+RepoRadar is an AI-powered codebase analysis tool designed to help developers understand unfamiliar Python repositories, search code using natural language, and identify the potential impact of code changes.
 
-Features
-Repository scanning: Discover Python files for indexing.
-AST-based code analysis: Extract structured information from Python source code.
-Dependency analysis: Build relationships between files using local import statements.
-Keyword search: Find code using relevant words and identifiers.
-Semantic search: Retrieve code based on the meaning of a question.
-Hybrid search: Combine keyword and semantic results using Reciprocal Rank Fusion (RRF).
-RAG pipeline: Retrieve relevant code and construct a grounded prompt for an LLM.
-Local LLM integration: Generate answers through Ollama when the required model is available.
-Change-impact analysis: Identify files that may be affected by a change.
-Test recommendations: Rank potentially relevant tests using dependency relationships and heuristics.
-Retrieval evaluation: Measure retrieval quality using metrics such as Hit Rate@K, Recall@K, and Mean Reciprocal Rank (MRR).
-Streamlit interface: Explore code search, impact analysis, and test recommendations through a web interface.
-Technology Stack
-Python
-Abstract Syntax Trees (AST)
-Sentence Transformers
-Vector embeddings and semantic retrieval
-Hybrid information retrieval and Reciprocal Rank Fusion
-Retrieval-Augmented Generation (RAG)
-Ollama for local LLM inference
-Streamlit
-Pytest
-Architecture
-Python Repository
-       |
-       v
-Repository Scanner
-       |
-       v
-File Index and AST Parser
-       |
-       +----------------------+
-       |                      |
-       v                      v
-Keyword Search        Semantic Search
-       |                      |
-       +----------+-----------+
-                  |
-                  v
-             Hybrid Search
-                  |
-                  v
-          Relevant Code Chunks
-                  |
-                  v
-             RAG Prompt
-                  |
-                  v
-          Local Ollama LLM
-                  |
-                  v
-        Evidence-Based Answer
+It combines **AST-based code analysis, semantic search, hybrid retrieval, Retrieval-Augmented Generation (RAG), and Large Language Models (LLMs)** to provide intelligent codebase exploration and explainable change impact analysis.
 
-Additional analysis:
-Dependency Graph -> Change Impact -> Test Recommendations
+RepoRadar also analyzes function-level dependencies, Git co-change history, and semantic relationships to identify potentially affected functions and recommend relevant tests.
 
-Evaluation:
-Retrieval Metrics + Citation Path Consistency Checks
-Project Structure
+## Problem Statement
+
+Understanding a large or unfamiliar codebase can be challenging for developers. Finding relevant functions, tracing dependencies, identifying the impact of modifications, and locating appropriate tests often require significant manual effort.
+
+Traditional keyword-based search tools cannot fully understand the semantic meaning of code or explain how changes may affect other components.
+
+RepoRadar addresses these challenges by combining static code analysis with AI-powered retrieval and multi-source evidence analysis.
+
+## Key Features
+
+### 1. Intelligent Codebase Understanding
+- Automatically scans and indexes Python repositories.
+- Extracts functions, classes, and imports using Python AST.
+- Splits source code into manageable chunks.
+- Generates semantic embeddings using Sentence Transformers.
+- Supports natural-language code search.
+- Combines keyword and semantic search using Reciprocal Rank Fusion (RRF).
+- Uses RAG to provide relevant code context to an LLM.
+- Generates context-aware responses using Ollama and Llama 3.2.
+
+### 2. Function-Level Change Impact Analysis
+- Compares old and new source code using AST.
+- Detects added, modified, and removed functions.
+- Builds function-level call graphs.
+- Identifies direct and transitive callers.
+- Uses Breadth-First Search (BFS) to trace potential impact.
+- Identifies potentially affected functions and files.
+
+### 3. Multi-Source Change Risk Analysis
+RepoRadar combines multiple evidence sources to assess potential change risk:
+
+- **Structural Evidence:** Analyzes function calls and dependency relationships.
+- **Semantic Evidence:** Identifies related code using embedding similarity.
+- **Historical Evidence:** Uses Git co-change history to identify files that have changed together.
+
+The evidence is combined using a weighted evidence-fusion approach:
+
+- Structural Evidence: 40%
+- Semantic Evidence: 35%
+- Historical Evidence: 25%
+
+Weights are normalized when some evidence sources are unavailable.
+
+The resulting risk score is a heuristic indicator, not a statistically calibrated probability of failure.
+
+### 4. Uncertainty Analysis
+- Evaluates evidence coverage.
+- Identifies disagreement between evidence sources.
+- Highlights cases where the available evidence is insufficient or conflicting.
+- Helps developers identify changes that may require manual review.
+
+### 5. Intelligent Test Recommendations
+- Analyzes reverse function dependencies.
+- Identifies potentially relevant test files.
+- Ranks test candidates using available structural and semantic evidence.
+- Helps developers prioritize testing after code modifications.
+
+### 6. Evaluation and Reliability
+- Evaluates retrieval performance using Hit Rate@K, Recall@K, and Mean Reciprocal Rank (MRR).
+- Includes automated tests using Pytest.
+- Performs citation path consistency checks.
+- Supports testing of individual modules and the integrated analysis pipeline.
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Code Analysis | Python AST |
+| Embeddings | Sentence Transformers |
+| Semantic Search | Cosine Similarity |
+| Hybrid Retrieval | Keyword Search, Semantic Search, RRF |
+| Generative AI | Llama 3.2 |
+| LLM Runtime | Ollama |
+| Architecture | Retrieval-Augmented Generation (RAG) |
+| Graph Analysis | Function Call Graph, Reverse Dependency Graph, BFS |
+| Version Control Analysis | Git |
+| Frontend | Streamlit |
+| Testing | Pytest |
+| Evaluation | Hit Rate@K, Recall@K, MRR |
+
+## System Architecture
+
+```text
+             Python Repository
+                     |
+                     v
+              Repository Scanner
+                     |
+                     v
+               Code Indexer
+                     |
+                     v
+              AST Code Parser
+                     |
+          +----------+----------+
+          |                     |
+          v                     v
+     Code Metadata        Dependency Graph
+          |                     |
+          v                     v
+     Code Chunking       Function Call Graph
+          |
+          v
+    Embedding Generation
+          |
+          v
+      Hybrid Search
+   (Keyword + Semantic)
+          |
+          v
+      RRF Ranking
+          |
+          v
+    Context Retrieval
+          |
+          v
+       RAG Pipeline
+          |
+          v
+      Ollama LLM
+          |
+          v
+   Intelligent Codebase Answers
+
+
+        Change Risk Analysis
+                 |
+                 v
+       Old/New AST Comparison
+                 |
+                 v
+       Function Change Detection
+                 |
+                 v
+       Function-Level Impact
+                 |
+       +---------+----------+
+       |         |          |
+       v         v          v
+   Structural Semantic   Git History
+    Evidence  Evidence    Evidence
+       |         |          |
+       +---------+----------+
+                 |
+                 v
+          Evidence Fusion
+                 |
+                 v
+        Uncertainty Analysis
+                 |
+                 v
+       Risk Assessment Report
+                 |
+                 v
+       Test Recommendations
+```
+
+## Project Structure
+
+```text
 RepoRadar/
-├── src/
-│   └── reporadar/
-│       ├── scanner.py
-│       ├── indexer.py
-│       ├── parser.py
-│       ├── dependencies.py
-│       ├── search.py
-│       ├── chunker.py
-│       ├── embeddings.py
-│       ├── semantic_search.py
-│       ├── hybrid_search.py
-│       ├── rag.py
-│       ├── llm.py
-│       ├── impact.py
-│       ├── test_recommender.py
-│       ├── evaluation.py
-│       └── reliability.py
+│
+├── scanner.py
+├── indexer.py
+├── parser.py
+├── dependencies.py
+├── search.py
+├── chunker.py
+├── embeddings.py
+├── semantic_search.py
+├── hybrid_search.py
+├── rag.py
+├── llm.py
+├── impact.py
+├── test_recommender.py
+├── evaluation.py
+├── reliability.py
+│
+├── change_analyzer.py
+├── structural_evidence.py
+├── function_impact.py
+├── semantic_evidence.py
+├── git_history.py
+├── test_evidence.py
+├── evidence_fusion.py
+├── uncertainty.py
+├── change_risk.py
+│
+├── streamlit_app.py
 ├── tests/
 ├── data/
-├── streamlit_app.py
-├── demo_semantic_search.py
-├── demo_hybrid_search.py
-├── demo_rag.py
-├── demo_impact.py
-├── demo_real_impact.py
-├── demo_test_recommendations.py
-├── demo_evaluation.py
 ├── requirements.txt
-├── .gitignore
-└── README.md
-Setup
-1. Prerequisites
-Python 3.11 or a compatible Python version supported by the project's dependencies
-pip
-Ollama and a supported local model for AI-generated answers
-2. Clone the repository
+├── README.md
+└── .gitignore
+```
+
+## Installation and Setup
+
+### Prerequisites
+
+- Python 3.10 or later
+- Git
+- Ollama
+- Llama 3.2 model
+
+### 1. Clone the Repository
+
+```bash
 git clone <YOUR_GITHUB_REPOSITORY_URL>
 cd RepoRadar
-3. Create a virtual environment
+```
+
+Replace `<YOUR_GITHUB_REPOSITORY_URL>` with your actual GitHub repository URL.
+
+### 2. Create a Virtual Environment
+
+```bash
 python -m venv .venv
-Activate it on Windows PowerShell:
+```
 
-.\.venv\Scripts\Activate.ps1
-If script activation is restricted, use the virtual environment's Python executable directly instead.
+Activate it:
 
-4. Install dependencies
-python -m pip install -r requirements.txt
-5. Configure the local language model
-Install Ollama, then download the model used by the application:
+**Windows:**
+```bash
+.venv\Scripts\activate
+```
 
+**Linux/macOS:**
+```bash
+source .venv/bin/activate
+```
+
+### 3. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Install and Configure Ollama
+
+Download and install Ollama from:
+
+https://ollama.com/
+
+Pull the Llama 3.2 model:
+
+```bash
 ollama pull llama3.2
-Ensure Ollama is running before requesting AI-generated answers. Code retrieval and search-only functionality should be tested separately from LLM generation.
+```
 
-6. Launch the interface
-From the project root:
+Ensure Ollama is running before using the LLM-powered features.
 
-python -m streamlit run streamlit_app.py
-Open the local URL printed in the terminal.
+### 5. Run the Application
 
-The application expects a compatible repository index at data/index.json. Generate or refresh this index using the project's indexing workflow before analyzing a different repository.
+```bash
+streamlit run streamlit_app.py
+```
 
-Running Tests
-Run the complete test suite:
+The Streamlit application will open in your browser.
 
-python -m pytest -v
-Run an individual test module when debugging a feature:
+## Running Tests
 
-python -m pytest tests/test_impact.py -v
-Evaluation
-RepoRadar includes a retrieval evaluation workflow with metrics such as:
+Execute the automated test suite using:
 
-Hit Rate@K: Whether at least one expected relevant file appears among the top K results.
-Recall@K: The proportion of expected relevant files retrieved in the top K.
-Mean Reciprocal Rank (MRR): How highly the first relevant result is ranked.
-Evaluation results depend on the dataset, test questions, expected files, and retrieval configuration. Report measured results from your actual evaluation run rather than assuming a particular accuracy.
+```bash
+python -m pytest -q
+```
 
-Reliability and Limitations
-Static import analysis may miss dynamic imports, runtime dependencies, and indirect relationships.
-Test recommendations are heuristic suggestions, not guarantees of complete test coverage.
-Retrieval quality depends on the index, chunking strategy, embedding model, and search configuration.
-LLM answers can still be incorrect or incomplete. Retrieved code should be checked before acting on recommendations.
-Citation-path consistency checks do not establish that every claim in an answer is factually correct.
-Local model availability and performance depend on the user's machine and model configuration.
-Future Improvements
-Support additional programming languages.
-Improve symbol-level dependency tracking.
-Add stronger evaluation datasets and answer-quality checks.
-Improve ranking and test recommendation methods.
-Add repository-level configuration and automated index refresh.
-Explore an optional hosted LLM backend.
-Learning Outcomes
-This project demonstrates practical experience with Python tooling, AST parsing, embeddings, semantic and hybrid retrieval, RAG, local LLM integration, graph-based impact analysis, automated testing, and retrieval evaluation.
+## Evaluation Metrics
 
-License
-Choose and add an appropriate open-source license before distributing the project.
+RepoRadar evaluates code retrieval performance using:
+
+- **Hit Rate@K:** Measures whether at least one relevant code result appears in the top K retrieved results.
+- **Recall@K:** Measures how many relevant code results are retrieved within the top K results.
+- **Mean Reciprocal Rank (MRR):** Measures how highly the first relevant result is ranked.
+
+These metrics help evaluate the effectiveness of the retrieval pipeline.
+
+## Limitations
+
+- Currently focuses primarily on Python repositories.
+- Static AST analysis may not resolve all dynamic Python behavior.
+- Relative imports, inheritance, and complex dynamic calls may not be fully resolved.
+- Git historical evidence depends on the availability of sufficient commit history.
+- Risk scores are heuristic and should not be interpreted as probabilities of software failure.
+- Uncertainty analysis is heuristic and is not statistically calibrated.
+- Test recommendations identify potentially relevant tests but do not guarantee complete test coverage.
+
+## Future Enhancements
+
+- Fine-tune embedding models for developer-oriented code retrieval.
+- Extend support to multiple programming languages.
+- Improve dynamic dependency and call resolution.
+- Incorporate real-world software defect and failure datasets.
+- Develop statistically calibrated change-risk prediction models.
+- Improve test recommendation accuracy.
+- Introduce advanced code graph visualization.
+- Evaluate against established code analysis and change-impact baselines.
+
+## Learning Outcomes
+
+Through this project, I explored and implemented:
+
+- Static code analysis using Python AST.
+- Semantic embeddings and vector-based retrieval.
+- Hybrid search and Reciprocal Rank Fusion.
+- Retrieval-Augmented Generation (RAG).
+- Integration of locally hosted Large Language Models.
+- Function-level call graph construction.
+- Graph traversal using Breadth-First Search.
+- Git-based historical analysis.
+- Multi-source evidence fusion.
+- Uncertainty-aware risk assessment.
+- Automated testing and retrieval evaluation.
+
+## Author
+
+**Sindhu C**
+
+Developed as an AI/ML project focused on intelligent codebase understanding, repository analysis, and software change-risk assessment.
